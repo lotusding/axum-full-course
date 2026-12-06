@@ -1,0 +1,17 @@
+---
+description: 将课程 README 译成站点中文页时，遵守 site/TRANSLATION_GUIDE.md
+alwaysApply: true
+---
+
+# 课程 README 中译
+
+把 `module-*/README.md` 译到 `site/src/content/docs/modules/` 时，先阅读并遵守 `site/TRANSLATION_GUIDE.md`。术语、空格、不增删、不翻译代码，都以该文件为准。
+
+- 不要在文首添加「译文对照」、原文链接或译者注。
+- 不要在正文写上一页、下一页。顺序由 Starlight 侧边栏决定。
+- 英文页由 `npm run sync` 从 README 生成，不要手写 `src/content/docs/en/modules/`。
+- 中文页 frontmatter 保留 `crate`，值为该模块目录名。不要再写 `lessons`、`exercises`、`video`。
+- 监听地址写成明确链接，例如 `[http://127.0.0.1:3001](http://127.0.0.1:3001)`。不要写成紧贴中文括号的 `**http://...**`。
+- 「端点」和「可运行的例子」里的具体路径保持行内代码，站点会把它变成指向该模块端口的链接。带 `{` 或 `*` 的路径模式不要改成链接。
+- 以 `http` 开头的链接由站点在新标签打开。站内页面链接不要加这个属性。
+- 二级标题使用固定译名：What You'll Learn 你会学到什么，Prerequisites 前置条件，How to Run 如何运行，Endpoints 端点，Key Concepts 关键概念，Working Examples 可运行的例子，Try It 试一试，Common Mistakes 常见错误，Exercises 练习。
