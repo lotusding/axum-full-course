@@ -1,6 +1,6 @@
 import { defineHastPlugin, defineMdastPlugin } from 'satteri';
 
-const route = /^\/[A-Za-z0-9._~/-]*$/;
+const route = /^\/[A-Za-z0-9._~/-]*(?:\?[A-Za-z0-9._~%=&+-]*)?$/;
 const linkSections = new Set(['端点', 'Endpoints', '可运行的例子', 'Working Examples']);
 
 /** Turn concrete routes in the endpoint table and working examples into links
@@ -26,14 +26,16 @@ export function courseRouteLinks(ctx) {
 		},
 		link(node, visit) {
 			const found = String(node.url).match(/^(https?:\/\/127\.0\.0\.1:\d+)(.*)$/);
-			if (!found || !found[2] || route.test(found[2])) return;
-			const clean = found[1];
+			if (!found || !found[2]) return;
 			let rest = found[2];
 			try {
 				if (rest.includes('%')) rest = decodeURIComponent(rest);
 			} catch {
 				// Keep the raw suffix when it is not valid percent-encoding.
 			}
+			// A real path, including ?query, stays. Only repair an autolink that swallowed ** or （.
+			if (rest.startsWith('/') && !/[*（）]/.test(rest)) return;
+			const clean = found[1];
 			if (rest.startsWith('**')) rest = rest.slice(2);
 			visit.setProperty(node, 'url', clean);
 			visit.setProperty(node, 'children', [{ type: 'text', value: clean }]);

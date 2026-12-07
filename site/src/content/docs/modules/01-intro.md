@@ -2,6 +2,8 @@
 title: 01 · 介绍与启动
 description: Axum 是什么，它与 Tokio、Hyper、Tower 的关系，以及使用 axum::serve 编写的第一个服务器。
 crate: module-01-intro
+sidebar:
+  order: 10
 ---
 
 ## 你会学到什么
@@ -45,11 +47,11 @@ bacon run
 
 | 方法 | 路径 | 响应 | 用途 |
 | --- | --- | --- | --- |
-| GET | `/` | 200 · text/plain | Hello world |
-| GET | `/text` | 200 · text/plain | 多行纯文本示例 |
-| GET | `/json` | 200 · application/json | 来自 `#[derive(Serialize)]` 结构体的带类型 JSON |
-| GET | `/port` | 200 · text/plain | 显示 `AXUM_PORT` 配置 |
-| GET | `/now` | 200 · text/plain | 服务器纪元时间（用于检验自动重载流程） |
+| GET | `/` | 200 · text/plain | 返回 `&'static str`，自动标成 `text/plain` |
+| GET | `/text` | 200 · text/plain | 多行纯文本，方便用 `curl -i` 看响应头 |
+| GET | `/json` | 200 · application/json | serde 序列化结构体，`Json` 标成 `application/json` |
+| GET | `/port` | 200 · text/plain | 报告当前端口，以及怎样用 `AXUM_PORT` 改掉 |
+| GET | `/now` | 200 · text/plain | 返回当前纪元秒，用来手测保存后是否重载 |
 
 ## 关键概念
 

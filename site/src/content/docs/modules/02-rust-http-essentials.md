@@ -2,6 +2,8 @@
 title: 02 · Rust 与 HTTP 基础
 description: async、trait、HTTP 请求的构成，以及方法、状态码和 REST。
 crate: module-02-rust-http-essentials
+sidebar:
+  order: 20
 ---
 
 ## 你会学到什么
@@ -33,18 +35,18 @@ cargo run -p module-02-rust-http-essentials
 
 | 方法 | 路径 | 状态 | 课 |
 | --- | --- | --- | --- |
-| GET | `/` | 200 | 各课的总览 |
-| GET | `/async-basics` | 200 | 1 · `async`/`.await`、Tokio sleep、经过的时间 |
-| GET | `/serde-roundtrip` | 200 | 2 · JSON → 结构体 → JSON |
-| GET | `/counter` | 200 | 3 · 三个 `tokio::spawn` 任务共享 `Arc<Mutex>` |
-| GET | `/status/created` · `bad-request` · `teapot` · `rate-limited` · `server-error` · `maintenance` | 201 / 400 / 418 / 429 / 500 / 503 | 4 · 状态码巡礼 |
-| POST | `/only-post` | 200（GET → 405） | 5 · 方法与 405 |
-| GET | `/maybe-fail` | 200 / 503 | 6 · `Result` 与 `?` |
-| GET | `/traits-generics` | 200 | 7 · trait、泛型、`impl Trait`、`dyn Trait` |
-| GET | `/closures` | 200 | 8 · `Fn`、`FnMut`、`move` |
-| ANY | `/anatomy` | 200 | 9 · 拆开你的请求 |
-| GET | `/rest-map` | 200 | 10 · 以 JSON 呈现的 REST 表 |
-| GET | `/curl-cheatsheet` | 200 | 10 · curl/httpie 参数 |
+| GET | `/` | 200 | 列出各课端点，每条一行说明 |
+| GET | `/async-basics` | 200 | 1 · 暂停 200 ms，但不挡住服务器 |
+| GET | `/serde-roundtrip` | 200 | 2 · 解析固定 JSON，改完再打印回去 |
+| GET | `/counter` | 200 | 3 · 一次请求、三个任务、同一个计数器 |
+| GET | `/status/created` · `bad-request` · `teapot` · `rate-limited` · `server-error` · `maintenance` | 201 / 400 / 418 / 429 / 500 / 503 | 4 · 201 已创建、400 无法解析、418 茶壶、429 请求过多、500 内部错误、503 暂不可用 |
+| POST | `/only-post` | 200（GET → 405） | 5 · 只登记 POST，其他方法由 Axum 回 405 |
+| GET | `/maybe-fail` | 200 / 503 | 6 · 偶数 200，奇数用 `?` 提前返回 503 |
+| GET | `/traits-generics` | 200 | 7 · 跑一遍泛型、`impl Trait` 和 `dyn Trait` |
+| GET | `/closures` | 200 | 8 · `Fn`、`FnMut`，以及 `move` 之后再 `spawn` |
+| ANY | `/anatomy` | 200 | 9 · 回显你发来的请求行、标头和正文 |
+| GET | `/rest-map` | 200 | 10 · 把资源、动词、状态码表成 JSON |
+| GET | `/curl-cheatsheet` | 200 | 10 · 本课用到的 curl 参数，并给出 httpie 对应写法 |
 
 ## 关键概念
 

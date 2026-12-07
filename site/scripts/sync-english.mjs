@@ -25,16 +25,29 @@ function readmeBody(text) {
 	return { title, body: `${body.join('\n')}\n` };
 }
 
-fs.mkdirSync(enDir, { recursive: true });
-const pages = fs.readdirSync(zhDir).filter((name) => name.endsWith('.md') || name.endsWith('.mdx'));
+function pagesIn(dir) {
+	const found = [];
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const full = path.join(dir, entry.name);
+		if (entry.isDirectory()) found.push(...pagesIn(full));
+		else if (entry.name.endsWith('.md') || entry.name.endsWith('.mdx')) found.push(full);
+	}
+	return found;
+}
 
-for (const name of pages) {
-	const zh = frontmatter(path.join(zhDir, name));
-	if (!zh.crate) throw new Error(`${name} 缺少 crate`);
+fs.mkdirSync(enDir, { recursive: true });
+
+for (const file of pagesIn(zhDir)) {
+	const zh = frontmatter(file);
+	if (!zh.crate) continue;
 	const readmePath = path.join(repoRoot, zh.crate, 'README.md');
 	const { title, body } = readmeBody(fs.readFileSync(readmePath, 'utf8'));
-	const out = path.join(enDir, name.replace(/\.mdx$/, '.md'));
-	const page = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(title)}\n---\n\n${body}`;
+	const rel = path.relative(zhDir, file).replace(/\.mdx$/, '.md');
+	const out = path.join(enDir, rel);
+	fs.mkdirSync(path.dirname(out), { recursive: true });
+	const order = zh.sidebar?.order;
+	const sidebar = Number.isInteger(order) ? `sidebar:\n  order: ${order}\n` : '';
+	const page = `---\ntitle: ${JSON.stringify(title)}\ndescription: ${JSON.stringify(title)}\n${sidebar}---\n\n${body}`;
 	fs.writeFileSync(out, page);
 	console.log(`英文页 ${path.relative(siteDir, out)} ← ${zh.crate}/README.md`);
 }

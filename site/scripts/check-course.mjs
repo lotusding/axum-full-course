@@ -68,21 +68,33 @@ function exercises(text, heading) {
 	return items;
 }
 
-const published = members();
-const pages = fs.existsSync(zhDir)
-	? fs.readdirSync(zhDir).filter((name) => name.endsWith('.md') || name.endsWith('.mdx'))
-	: [];
+function pagesIn(dir) {
+	if (!fs.existsSync(dir)) return [];
+	const found = [];
+	for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+		const full = path.join(dir, entry.name);
+		if (entry.isDirectory()) found.push(...pagesIn(full));
+		else if (entry.name.endsWith('.md') || entry.name.endsWith('.mdx')) found.push(full);
+	}
+	return found;
+}
 
-for (const name of pages) {
-	const file = path.join(zhDir, name);
+const published = members();
+const pages = pagesIn(zhDir);
+let checked = 0;
+
+for (const file of pages) {
 	const raw = read(file);
 	const match = raw.match(/^---\r?\n([\s\S]*?)\r?\n---/);
 	const data = match ? parse(match[1]) : null;
-	const where = `modules/${name}`;
+	const rel = path.relative(zhDir, file);
+	const where = `modules/${rel}`;
+	const nested = rel.includes(path.sep);
 	if (!data?.crate) {
-		fail(`${where} 缺少 crate`);
+		if (!nested) fail(`${where} 缺少 crate`);
 		continue;
 	}
+	checked += 1;
 	if (!published.has(data.crate)) fail(`${where} 的 crate ${data.crate} 不在 Cargo.toml members 里`);
 	const readmePath = path.join(repoRoot, data.crate, 'README.md');
 	if (!fs.existsSync(readmePath)) {
@@ -126,4 +138,4 @@ if (errors.length) {
 	process.exit(1);
 }
 
-console.log(`课程对照通过：${pages.length} 章译文与对应 README 的章节、练习和代码块一致。`);
+console.log(`课程对照通过：${checked} 章译文与对应 README 的章节、练习和代码块一致。`);
