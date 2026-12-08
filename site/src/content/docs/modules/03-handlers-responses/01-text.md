@@ -6,6 +6,8 @@ sidebar:
   order: 31
 ---
 
+全章的规则是返回值实现 `IntoResponse`。这一页是两种文本：不变的 `&'static str`，和请求时拼出来的 `String`。标成 HTML 的是 [HTML](/modules/03-handlers-responses/02-html/)。
+
 [GET /](http://127.0.0.1:3003/) · [GET /greeting](http://127.0.0.1:3003/greeting)
 
 ## `dashboard`

@@ -6,6 +6,8 @@ sidebar:
   order: 36
 ---
 
+前面的端点都在演示一种返回类型。`/health` 是给探针看的一小段 JSON：进程还在就返回 200，不查数据库。多种类型从同一个函数出去，是 [多种返回](/modules/03-handlers-responses/07-into-response/)。
+
 [GET /health](http://127.0.0.1:3003/health)
 
 | | 存活，本课的 `/health` | 就绪，模块 37 |

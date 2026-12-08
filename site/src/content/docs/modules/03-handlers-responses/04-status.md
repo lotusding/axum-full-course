@@ -6,6 +6,8 @@ sidebar:
   order: 34
 ---
 
+前面几页的成功都是 200。元组 `(StatusCode, T)` 把别的状态和正文一次交出。没有正文的成功是 `NoContent`（204）。下一步要改地址时用 [重定向](/modules/03-handlers-responses/05-redirect/)。
+
 [GET /created](http://127.0.0.1:3003/created) · [GET /teapot](http://127.0.0.1:3003/teapot) · [GET /no-content](http://127.0.0.1:3003/no-content) · [GET /json-created](http://127.0.0.1:3003/json-created)
 
 ## `created_with_body`

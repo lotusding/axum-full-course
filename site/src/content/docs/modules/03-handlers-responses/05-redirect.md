@@ -6,6 +6,8 @@ sidebar:
   order: 35
 ---
 
+[状态码](/modules/03-handlers-responses/04-status/) 用元组自己写状态。`Redirect` 负责写 `Location`。303、307、308 差在方法和缓存。
+
 [GET /old-page](http://127.0.0.1:3003/old-page) · [GET /moved](http://127.0.0.1:3003/moved) · [GET /temporary](http://127.0.0.1:3003/temporary)
 
 正文为空。`Location` 指出去处，站内用相对路径。浏览器自动跟随；`curl` 需要 `-L`。

@@ -1,5 +1,8 @@
 import { defineHastPlugin, defineMdastPlugin } from 'satteri';
 
+export const siteOrigin = 'https://lotusding.github.io';
+export const siteBase = '/axum-full-course';
+
 const route = /^\/[A-Za-z0-9._~/-]*(?:\?[A-Za-z0-9._~%=&+-]*)?$/;
 const linkSections = new Set(['端点', 'Endpoints', '可运行的例子', 'Working Examples']);
 
@@ -49,6 +52,24 @@ export function courseRouteLinks(ctx) {
 		},
 	});
 }
+
+/** Prefix root-relative links and images with the GitHub Pages project path.
+ *  Starlight already prefixes its own navigation. */
+export const siteBaseLinks = defineHastPlugin({
+	name: 'site-base-links',
+	element: {
+		filter: ['a', 'img'],
+		visit(node, ctx) {
+			for (const attr of ['href', 'src']) {
+				const current = node.properties?.[attr];
+				const value = Array.isArray(current) ? current[0] : current;
+				if (typeof value !== 'string' || !value.startsWith('/') || value.startsWith('//')) continue;
+				if (value === siteBase || value.startsWith(`${siteBase}/`)) continue;
+				ctx.setProperty(node, attr, `${siteBase}${value}`);
+			}
+		},
+	},
+});
 
 /** Open http(s) links in a new tab. Relative documentation links stay in place. */
 export const externalLinks = defineHastPlugin({

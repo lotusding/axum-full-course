@@ -3,14 +3,16 @@ import { defineConfig } from 'astro/config';
 import starlight from '@astrojs/starlight';
 import { ion } from 'starlight-ion-theme';
 import { satteri } from '@astrojs/markdown-satteri';
-import { courseRouteLinks, externalLinks } from './plugins/course-links.mjs';
+import { courseRouteLinks, externalLinks, siteBase, siteBaseLinks, siteOrigin } from './plugins/course-links.mjs';
 
 // https://astro.build/config
 export default defineConfig({
+	site: siteOrigin,
+	base: siteBase,
 	markdown: {
 		processor: satteri({
 			mdastPlugins: [courseRouteLinks],
-			hastPlugins: [externalLinks],
+			hastPlugins: [siteBaseLinks, externalLinks],
 		}),
 	},
 	integrations: [

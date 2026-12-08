@@ -6,6 +6,8 @@ sidebar:
   order: 32
 ---
 
+[文本](/modules/03-handlers-responses/01-text/) 的正文是 `text/plain`。`Html` 不改字节，只把 `Content-Type` 标成 `text/html`，浏览器才会渲染。
+
 [GET /page](http://127.0.0.1:3003/page)
 
 ## `html_page`

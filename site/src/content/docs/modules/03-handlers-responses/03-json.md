@@ -6,6 +6,8 @@ sidebar:
   order: 33
 ---
 
+[HTML](/modules/03-handlers-responses/02-html/) 标的是页面。`Json` 标的是数据：序列化结构体，并标上 `application/json`。
+
 [GET /user](http://127.0.0.1:3003/user)
 
 ## `json_user`

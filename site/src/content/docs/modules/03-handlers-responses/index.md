@@ -80,8 +80,6 @@ Handler 是路由命中后被调用的 `async fn`。`.route` 传入函数本身�
 
 ![按要交出的内容选择返回类型：不变的文本、会变的文本、页面、数据、新资源和无正文的成功](/images/modules/03/decision-list.png)
 
-每种返回类型的差别在端点表链到的子页里。
-
 ### 到网络上
 
 1. Handler 返回一个值。
@@ -89,9 +87,19 @@ Handler 是路由命中后被调用的 `async fn`。`.route` 传入函数本身�
 3. 外层 layer 可以查看或改写，例如日志和压缩（模块 10、11）。
 4. Hyper 写出状态行、标头、空行、正文。长度已知则加 `Content-Length`；长度未知的流用分块传输（模块 26）。`Date` 自动出现。
 
+下面按返回类型往下读，每一页只比上一页多一种类型：
+
+1. [文本](/modules/03-handlers-responses/01-text/) — 不变的 `&'static str`，和请求时拼出来的 `String`
+2. [HTML](/modules/03-handlers-responses/02-html/) — `Html` 把正文标成 `text/html`
+3. [JSON](/modules/03-handlers-responses/03-json/) — `Json` 序列化并标成 `application/json`
+4. [状态码](/modules/03-handlers-responses/04-status/) — 元组一次给出状态和正文；`NoContent` 是 204
+5. [重定向](/modules/03-handlers-responses/05-redirect/) — `Redirect` 写 `Location`；303、307、308 差在方法和缓存
+6. [健康检查](/modules/03-handlers-responses/06-health/) — 进程还在就返回一小段 JSON
+7. [多种返回](/modules/03-handlers-responses/07-into-response/) — 分支类型不同时，各自 `.into_response()`
+
 ## 可运行的例子
 
-例子按返回类型分在各子页，从端点表的用途进入。
+例子跟上面这七页走，页首是可点的地址。
 
 ## 试一试
 

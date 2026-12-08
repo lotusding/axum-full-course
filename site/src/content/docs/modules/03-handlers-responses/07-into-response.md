@@ -6,6 +6,8 @@ sidebar:
   order: 37
 ---
 
+前面每个 handler 只返回一种类型。分支要返回不同的 `IntoResponse` 时，各自调用 `.into_response()`，汇成同一个 `Response`。
+
 [GET /maybe?mode=json](http://127.0.0.1:3003/maybe?mode=json) · [mode=html](http://127.0.0.1:3003/maybe?mode=html) · [省略 mode](http://127.0.0.1:3003/maybe) · [GET /types](http://127.0.0.1:3003/types) · [GET /plain-bytes](http://127.0.0.1:3003/plain-bytes)
 
 ## `maybe_response`
