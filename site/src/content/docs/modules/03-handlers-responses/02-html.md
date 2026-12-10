@@ -35,4 +35,12 @@ async fn html_page() -> Html<&'static str> {
 
 **为什么重要**
 
-`Html<T>`、`Json<T>` 和 `String` 的差别只是声明的内容类型。一个小包装同时给出标头和正文。Axum 没有内置模板，Askama 和 Minijinja 在模块 13。模块 06 用 `IntoResponseParts` 把这个模式推广开。
+浏览器相信信封上的标签，不相信信里的内容。同样的字节标成 `text/plain`，尖括号会当文字印出来。`Html` 只把 `Content-Type` 改成 `text/html; charset=utf-8`。字符集告诉客户端怎么把字节变成文字，古吉拉特语、印地语和 emoji 都靠它。这个字符集不用手写，`String`、`Html` 和 `Json` 都会带上。`Html<T>`、`Json<T>` 和 `String` 的差别只是声明的内容类型。模块 06 用 `IntoResponseParts` 把「一个包装同时给出标头和正文」推广开。
+
+**小技巧**
+
+字符串行尾的 `\` 表示续行，并吃掉下一行开头的空格。源码可以缩进，发出去仍是一行。想看见标签的作用，把 `Html` 拿掉，直接返回那段字符串，刷新浏览器，尖括号会当文字印出来。看完放回去。
+
+**注意**
+
+Axum 没有内置模板。小页面写成字符串就可以。Askama、Minijinja 和 Mod 在模块 13。不要把用户输入直接拼进 HTML。访客写一个 script 标签，就会在别人的浏览器里执行。模板会转义，模块 23 讲攻击和防御。今天这些页面是静态的。

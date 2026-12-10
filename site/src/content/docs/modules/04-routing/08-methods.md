@@ -91,7 +91,7 @@ async fn read_or_write(method: Method) -> String {
 
 **为什么重要**
 
-两个方法共用一个 handler 时，不必把函数写两遍。其他方法仍然是 405。
+两个方法真的做同一件事时，`on` 不用把函数写两遍。其他方法仍然是 405。GET 和 POST 该做不同的事时，写成两个 handler，再把 `get` 和 `post` 串起来。共用一个函数、里面按方法分支，很快会缠住。`on` 给一对做同样的事的方法，不给各干各的。
 
 ## `head_demo_get`
 
@@ -111,7 +111,7 @@ async fn head_demo_get() -> (StatusCode, [(&'static str, &'static str); 1], &'st
 
 **为什么重要**
 
-显式 `.head(...)` 可以跳过费事的工作。比较 `curl -si /head-demo` 和 `curl -sI /head-demo`，`x-served-by` 不同。
+只登记 `get` 时，Axum 跑 GET handler 再丢掉正文。handler 很便宜时这样刚好。若 GET 要生成一份很大的报告，为了 HEAD 再跑一遍再丢掉，就是浪费。显式 `.head(...)` 只给标头，不去构造正文。比较 `curl -si` 和 `curl -sI`，`x-served-by` 不同，这个标头证明到底是谁跑了。
 
 ## `head_demo_head`
 
@@ -142,4 +142,4 @@ async fn typed_item(Path(id): Path<u32>) -> (StatusCode, String) {
 
 **为什么重要**
 
-对照 `read_item` 的手写解析。各种 `Path` 形式在模块 05。
+`Path<u32>` 在函数开始前就把这一段解析成数字，函数里看不到原来的文本。不是数字时 handler 不会运行，回答 400。路由表那一页手写解析时，不是数字也回答 404，那是当时的选择。400 是说送来的不像样，404 是说格式对、但没有这个东西。例如一个不存在的数字仍是 404。模块 05 讲这些拒绝响应怎么来，以及怎么换成自己的回答。

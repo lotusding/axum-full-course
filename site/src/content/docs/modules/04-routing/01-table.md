@@ -165,7 +165,19 @@ async fn create_item(Path(name): Path<String>) -> (StatusCode, String) {
 
 **为什么重要**
 
-`post(...).get(...).delete(...)` 把多个方法选择器串到同一行：一个路径模式一个 MethodRouter。已登记的方法也会自动应答 HEAD。
+`post(...).get(...).delete(...)` 把多个方法选择器串到同一行：一个路径模式一个 MethodRouter。已登记的方法也会自动应答 HEAD。`Path(name)` 两边的括号把包装拆开，拿到的是普通字符串。下一个 id 是现有最大 id 加一。`insert` 返回 `None` 才是新建。那条 `CONFLICT` 用全新 id 时走不到，留着是为了以后 id 被重用。
+
+**注意**
+
+同一路径模式只登记一次。把方法串在同一行，不要把同一条路径写三次。写三次的话，启动时会 panic。没串上的方法，例如 PATCH，自动是 405，并带上 `Allow`。
+
+**小技巧**
+
+对集合那一行发 `HEAD`（`curl -I`）。状态和标头还在，正文没有，而这里没有写 HEAD handler。Axum 对每个带 `get` 的行都会这样：跑 GET handler，再丢掉正文。显式接管是 [方法选择](/modules/04-routing/08-methods/)。
+
+把这一行的花括号改成旧教程里的冒号，服务器会立刻 panic，报 invalid route。这就是过时教程的那种崩溃。看完把花括号放回去。
+
+练习 1 在旁边加一条精确路径。字面段比参数段更具体，精确路径会赢，带数字的请求仍走参数这一行。同一位置的名字必须一致：改名这一行若把第一段改成别的名字，而其他行仍用 `item`，启动时也会 panic。一个位置只留一个名字。
 
 ## `read_item`
 
@@ -190,7 +202,7 @@ async fn read_item(Path(item): Path<String>) -> (StatusCode, String) {
 
 **为什么重要**
 
-解析留在明处。模块 05 的 `Path<u32>` 会代劳。
+解析留在明处。数字不存在是 404，不是数字也是 404，这是这里的选择。模块 05 的 `Path<u32>` 会代劳，不是数字的请求到不了函数里，回答 400。格式不对用 400，格式对但没有这个东西用 404。
 
 ## `rename_item`
 

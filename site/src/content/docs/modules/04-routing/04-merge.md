@@ -54,4 +54,8 @@ async fn admin_keys() -> &'static str {
 
 **为什么重要**
 
-`merge` 不加前缀。`nest` 给子树起名，`merge` 把别人写好的路接进来。两边都声明了 fallback 时 `merge` 会拒绝，所以先 `.reset_fallback()`。这里重置的是一份空的 fallback，模式和「两边都有」时一样。
+`merge` 不加前缀。`nest` 给子树起名，`merge` 把别人写好的路接进来。功能拆成各自的文件时用它：用户、账单、管理，主文件把它们接成一张表。也可以一边 `nest`、一边 `merge`。两边都声明了 fallback 时，Axum 无法决定用谁的 404，构造时会 panic。`.reset_fallback()` 是让这份路由忘掉自己的 fallback，改用主路由的那一份。这里重置的是一份空的 fallback，模式和「两边都有」时一样。合并之前问一句：谁的 404 会赢。
+
+**小技巧**
+
+给这份路由自己加一份 `fallback`，再去掉 `reset_fallback()`。两边都带着显式 fallback 去 `merge`，服务器在构造路由时 panic。放回去就好了。

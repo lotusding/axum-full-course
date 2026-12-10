@@ -81,7 +81,11 @@ async fn docs_page() -> Html<&'static str> {
 
 **为什么重要**
 
-普通 Axum 把 `/docs` 和 `/docs/` 当成两条路径，`/docs/` 会是 404。用户和爬虫会随便加斜杠，公开页面通常要这次重定向。
+普通 Axum 把 `/docs` 和 `/docs/` 当成两条路径，`/docs/` 会是 404。对人来说几乎一样，对路由器是另一个地址。用户、爬虫和复制来的链接会随便加斜杠。`route_with_tsr` 住在 axum-extra，不在 Axum 本体。`RouterExt` 是扩展 trait，给不是你写的类型加方法。Cargo 里要打开 `routing` 这个 feature，本模块已经打开。它登记你写的那一种，并把另一种用 308 重定向过来。登记带斜杠的形式，方向会反过来。登记你希望用户最终落到的那一种。模块 12 的层可以不重定向，把两种写法合成一条。
+
+**小技巧**
+
+把路径改成带斜杠的那一种，两个地址都打一次。重定向会掉过头来。看完改回去。集合那一行没有这个工具，带尾斜杠会落到主 fallback 的 JSON 404。
 
 ## `hand_written_service`
 
@@ -102,4 +106,6 @@ async fn hand_written_service(request: Request) -> Result<Response, Infallible> 
 
 **为什么重要**
 
-`ServeDir`、gRPC 服务器、反向代理都是这个形状：从请求到响应的异步函数，错误类型是 `Infallible`。Handler 是加上提取器的服务；这里没有提取器。`/service` 用 `route_service` 挂在一条路径上。`/svc/known` 仍是普通 handler 行；其余路径走 `fallback_service`。
+`Infallible` 是一种不可能存在的类型。`Result<Response, Infallible>` 就是在说这个服务总会回答。里面三步：用看到的路径拼一句，用状态和正文造响应，再插上 `x-served-by`。`service_fn` 把这个普通异步函数变成真正的服务。`ServeDir`、gRPC、反向代理都是这个形状。Handler 是加上提取器的服务；这里没有提取器。
+
+`route_service` 把同一份服务挂在一条路径上。`nest_service` 挂在一个前缀上。`fallback_service` 接住子树里其余的路径：已知的走自己的行，其余掉进服务。文件服务和代理就是这个形状。

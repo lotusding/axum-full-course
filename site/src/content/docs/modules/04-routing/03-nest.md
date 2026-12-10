@@ -65,7 +65,11 @@ async fn api_status() -> &'static str {
 
 **为什么重要**
 
-`nest("/api", api_routes)` 把前缀加到里面的每一行。嵌套的 handler 不知道自己的前缀：写一次，挂到任何名字下。模块 15 的 `lib.rs` 就是这样交回路由的。
+`nest("/api", api_routes)` 把前缀加到里面的每一行。嵌套的 handler 不知道自己的前缀：写一次，挂到任何名字下。今天挂在一个名字下，明天可以再挂到另一个名字下，两边一起挂也行。模块 15 的每个功能都是一个返回 `Router` 的函数，主文件只负责 `nest`。
+
+**注意**
+
+子路由里再写一遍前缀，对外会变成两段叠在一起。路径不要带前缀，让 `nest` 起名。练习 5 把同一份路由再挂到第二个前缀，两边各打一次就能看见。
 
 ## `api_version`
 
@@ -99,4 +103,4 @@ async fn api_unknown() -> (StatusCode, Json<serde_json::Value>) {
 
 **为什么重要**
 
-嵌套的 fallback 只覆盖自己的子树。`/api/unknown` 是这份 JSON，`/unknown` 是另一份。
+嵌套的 fallback 只覆盖自己的子树。此前缀下没登记的路径是这份 JSON，前缀之外是主路由的另一份。状态都是 404，说法不同。

@@ -56,7 +56,9 @@ async fn legacy_hello() -> &'static str {
 
 **为什么重要**
 
-`nest` / `route` 要的是 handler，每次请求都走提取器。`nest_service` / `route_service` 挂的是服务：处理整份请求的东西，例如模块 13 的 `ServeDir`，或模块 35 的 gRPC。把一个小路由放进 `nest_service` 是最小的合法例子，行为一样，接线不同。内层源码里没有 `legacy` 这几个字。`/{*rest}` 能匹配，是因为前缀在内层看见请求之前已经被剥掉。
+Handler 是带提取器的异步函数。Axum 在底下把它包成 tower 的服务：拿进一份请求，最终交出一份响应。路由自己也是服务，所以任何服务都能挂上来。文件服务、gRPC、反向代理要的是整份请求，包括标头和正文，中间不要提取器。`route` / `nest` / `fallback` 接 handler；`route_service` / `nest_service` / `fallback_service` 接服务。插错槽，编译器会拒绝。
+
+把一个小路由放进 `nest_service` 是最小的合法例子。内层源码里没有此前缀这几个字。前缀在内层看见请求之前被剥掉，内层看见的世界从 `/` 开始。模块 13 的 `ServeDir`、模块 35 的 gRPC 都挂在这个槽里。模块 44 会不靠路由、手写一个服务。
 
 ## `legacy_rest`
 
